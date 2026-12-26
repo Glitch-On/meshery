@@ -254,7 +254,9 @@ func ErrOpeningFile(err error) error {
 - **`mesheryctl`**: take the next code from `mesheryctl/helpers/component_info.json` (`next_error_code`) and bump that value in the same commit.
 - **Server**: the same contract lives in `server/helpers/component_info.json`. `errorutil` refuses to run at all - "next_error_code is lower than or equal to highest used code" - until `next_error_code` is bumped past every code you added, so bump it in the same commit.
 
-`.github/workflows/error-codes-updater.yaml` re-runs `errorutil` on every pull request and fails it if the analysis reports anything. Run `mesheryctl dev check --only errors` from the repository root to run the same analysis for both components before you push; like the workflow, it runs `update` (which numbers placeholder codes such as `replace_me`) and then `analyze`, but in a temporary copy of the sources, so your working tree is left unchanged. It builds `errorutil` from the MeshKit version in `go.mod`, while the workflow builds it from MeshKit `master`, so the two can differ when `errorutil` itself has changed.
+`.github/workflows/error-codes-updater.yaml` re-runs `errorutil` on pull requests that change Go files or the workflow itself and fails the check if the analysis reports anything. Run `mesheryctl dev check --only errors` from the repository root to run the same analysis for both components before you push; like the workflow, it runs `update` (which numbers placeholder codes such as `replace_me`) and then `analyze`, but in a temporary copy of the sources, so your working tree is left unchanged. It builds `errorutil` from the MeshKit version in `go.mod`, while the workflow builds it from MeshKit `master`, so the two can differ when `errorutil` itself has changed.
+
+After a matching push to `master`, the workflow opens or updates a single pull request from `error-codes/update-reference` when generated files change. Review the server and CLI helper files and any Go changes alongside the reference updates. The pull request goes through the repository's normal review and merge queue.
 
 ### Naming and formatting
 
